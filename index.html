@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot WhatsApp AI - Kolaborasi ChatGPT</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Ikon dari Font Awesome untuk kecepatan -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Alert dengan animasi cepat -->
+        <div class="alert" id="alert-box">
+            <span id="alert-text"></span>
+            <button class="alert-close" onclick="hideAlert()">×</button>
+        </div>
+
+        <!-- Navigasi Tab untuk Responsif -->
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="openTab('config')">
+                <i class="fas fa-cogs"></i> Konfigurasi Bot
+            </button>
+            <button class="tab-btn" onclick="openTab('send')">
+                <i class="fas fa-paper-plane"></i> Kirim Permintaan
+            </button>
+            <button class="tab-btn" onclick="openTab('history')">
+                <i class="fas fa-history"></i> Riwayat Percakapan
+            </button>
+        </div>
+
+        <!-- Tab 1: Konfigurasi Bot & API -->
+        <div class="tab-content active" id="config">
+            <div class="card">
+                <h2><i class="fab fa-whatsapp"></i> Identitas Bot WhatsApp</h2>
+                <form id="bot-config-form">
+                    <div class="form-group">
+                        <label for="bot-phone">Nomor Bot WhatsApp (format: +628xxxxxxxxx)</label>
+                        <input type="text" id="bot-phone" placeholder="+6281900001111" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wati-api-key">API Key Wati.io (WhatsApp Business)</label>
+                        <input type="text" id="wati-api-key" placeholder="Bearer YOUR_WATI_API_KEY" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="openai-api-key">API Key OpenAI (ChatGPT)</label>
+                        <input type="text" id="openai-api-key" placeholder="sk-YOUR_OPENAI_API_KEY" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gpt-model">Model ChatGPT yang Digunakan</label>
+                        <select id="gpt-model" required>
+                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Cepat)</option>
+                            <option value="gpt-4">GPT-4 (Lebih Cerdas)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan Konfigurasi</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 2: Kirim Permintaan ke Target -->
+        <div class="tab-content" id="send">
+            <div class="card">
+                <h2><i class="fab fa-whatsapp"></i> Kirim Percakapan AI ke Target</h2>
+                <form id="send-request-form">
+                    <div class="form-group">
+                        <label for="target-type">Tipe Target Nomor</label>
+                        <select id="target-type" required>
+                            <option value="manual">Nomor Manual</option>
+                            <option value="saved">Kontak Tersimpan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="target-manual-group">
+                        <label for="target-phone">Nomor Target (format: +628xxxxxxxxx)</label>
+                        <input type="text" id="target-phone" placeholder="+628123456789" required>
+                    </div>
+
+                    <div class="form-group" id="target-saved-group" style="display: none;">
+                        <label for="target-saved">Pilih Kontak Target</label>
+                        <select id="target-saved"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="initial-prompt">Pesan Awal yang Dikirim Bot</label>
+                        <textarea id="initial-prompt" rows="3" placeholder="Contoh: Halo! Saya adalah bot AI dari [Nama Bisnis]. Bolehkah saya menanyakan beberapa hal untuk membantu Anda?" required></textarea>
+                        <small>Bot akan otomatis menjawab balasan target menggunakan ChatGPT</small>
+                    </div>
+
+                    <div class="send-options">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-rocket"></i> Kirim & Aktifkan Bot
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="fas fa-refresh"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-address-book"></i> Kelola Kontak Target</h2>
+                <form id="add-target-form">
+                    <div class="form-group inline-group">
+                        <label for="target-name">Nama Kontak</label>
+                        <input type="text" id="target-name" placeholder="Nama Lengkap" required>
+                    </div>
+                    <div class="form-group inline-group">
+                        <label for="target-save-phone">Nomor WhatsApp</label>
+                        <input type="text" id="target-save-phone" placeholder="+628123456789" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary inline-btn">
+                        <i class="fas fa-plus"></i> Tambah Kontak
+                    </button>
+                </form>
+
+                <div class="contact-list" id="target-contact-list">
+                    <p class="empty-text">Belum ada kontak target tersimpan</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Riwayat Percakapan -->
+        <div class="tab-content" id="history">
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Riwayat Percakapan Bot</h2>
+                <div class="history-container" id="chat-history">
+                    <p class="empty-text">Belum ada riwayat percakapan</p>
+                </div>
+                <button type="button" class="btn btn-danger" id="clear-history">
+                    <i class="fas fa-trash"></i> Hapus Semua Riwayat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
